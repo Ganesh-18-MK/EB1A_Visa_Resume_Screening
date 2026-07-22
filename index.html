@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MK Immigration Law — Case Evaluation Questionnaire</title>
+
+<!-- Serif display face for branded headings only. Body text is Verdana (system font, no import). -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Tesseract.js for client-side OCR of uploaded CV images. Runs entirely in the browser. -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+  :root {
+    --black:      #0b0b0b;
+    --black-soft: #161616;
+    --gold:       #bfa068;
+    --gold-bright:#d8c08a;
+    --gold-dim:   #8f7943;
+    --ink:        #1c1c1c;
+    --muted:      #6b6b6b;
+    --line:       #e4e0d6;
+    --line-soft:  #f2efe8;
+    --field-block:#f7f5ef;
+    --required:   #b23a2f;
+    --bg:         #f4f2ec;
+    --card:       #ffffff;
+    --focus:      #bfa068;
+    --ok:         #2f7d52;
+    --radius:     4px;
+    --shadow:     0 1px 3px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.05);
+    --serif:      'Playfair Display', Georgia, 'Times New Roman', serif;
+    --sans:       Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-dim); }
+  .serif { font-family: var(--serif); }
+
+  /* ---------- Top consultation bar ---------- */
+  .topbar {
+    background: var(--black);
+    color: #fff;
+    border-bottom: 1px solid #262626;
+    font-size: 12.5px;
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto; padding: 9px 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .consult { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .3px; }
+  .consult .phone { color: var(--gold); font-weight: bold; letter-spacing: .5px; }
+  .consult .ico { color: var(--gold); }
+  .socials { display: inline-flex; gap: 10px; }
+  .socials a {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; background: transparent; transition: color .15s, transform .15s;
+  }
+  .socials a:hover { color: var(--gold); transform: translateY(-1px); }
+  .socials svg { width: 15px; height: 15px; fill: currentColor; }
+
+  /* ---------- Masthead ---------- */
+  .masthead { background: var(--black); border-bottom: 1px solid #2a2a2a; }
+  .masthead-inner {
+    max-width: 1120px; margin: 0 auto; padding: 16px 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .mk-mark {
+    font-family: var(--serif); font-weight: 700; font-size: 44px; line-height: 1;
+    color: var(--gold); letter-spacing: -2px;
+  }
+  .lockup .rule { width: 1px; height: 46px; background: #3a3a3a; }
+  .lockup-text { color: #efe9db; }
+  .lockup-text .eyebrow {
+    font-family: var(--serif); font-size: 9.5px; letter-spacing: 4px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 2px;
+  }
+  .lockup-text .firm {
+    font-family: var(--serif); font-size: 19px; letter-spacing: 3px; font-weight: 600;
+    text-transform: uppercase;
+  }
+  .nav { display: flex; gap: 26px; align-items: center; }
+  .nav a {
+    color: #f2ede1; text-decoration: none; font-size: 13px; letter-spacing: .3px;
+    font-family: var(--serif); transition: color .15s;
+  }
+  .nav a:hover { color: var(--gold); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--black);
+    color: #fff;
+    text-align: center;
+    padding: 42px 24px 54px;
+  }
+  .hero .kicker {
+    color: var(--gold); letter-spacing: 4px; text-transform: uppercase; font-size: 11px; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 700; font-size: 42px; margin: 0 0 14px; color: #fff;
+  }
+  .hero p { color: #c9c4b7; max-width: 680px; margin: 0 auto; font-size: 13.5px; }
+  .hero .gold-underline { width: 64px; height: 2px; background: var(--gold); margin: 0 auto 20px; }
+
+  /* ---------- Progress bar ---------- */
+  .progress-wrap {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11,11,11,.94); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--gold-dim);
+  }
+  .progress-inner {
+    max-width: 1040px; margin: 0 auto; padding: 10px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .progress-track { flex: 1; height: 5px; background: #2c2c2c; border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+    transition: width .35s ease;
+  }
+  .progress-label { font-size: 12px; color: var(--gold); font-weight: bold; white-space: nowrap; letter-spacing: .3px; }
+
+  /* ---------- Layout ---------- */
+  form { max-width: 1040px; margin: 0 auto; padding: 26px 24px 80px; }
+
+  .part {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 26px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .part-head { background: var(--black); color: #fff; padding: 20px 28px; border-left: 4px solid var(--gold); }
+  .part-head h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0; }
+  .part-head p { margin: 5px 0 0; font-size: 12.5px; color: var(--gold-bright); font-style: italic; }
+  .part-body { padding: 26px 28px; }
+
+  /* ---------- Questions ---------- */
+  .q { padding: 18px 0; border-bottom: 1px solid var(--line-soft); }
+  .q:last-child { border-bottom: none; }
+  .q-title { color: var(--ink); font-weight: bold; font-size: 14px; margin: 0 0 3px; }
+  .req { color: var(--gold-dim); font-style: italic; font-weight: normal; font-size: 11.5px; margin-left: 6px; }
+  .q-help { color: var(--ink); margin: 6px 0 12px; }
+  .q-hint { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+  .q-help em { color: var(--muted); }
+
+  /* ---------- Fields ---------- */
+  label.field-label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+  input[type="url"], input[type="month"], select {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--line); border-radius: 4px;
+    font-family: var(--sans); font-size: 13px; color: var(--ink); background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus {
+    outline: none; border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(191,160,104,.22);
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row-inline { display: flex; gap: 10px; align-items: flex-start; }
+  .phone-code { flex: none; width: 130px; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 4px; }
+  .opts.stack { flex-direction: column; gap: 10px; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; user-select: none; }
+  .opt input { accent-color: var(--gold-dim); width: 16px; height: 16px; cursor: pointer; }
+
+  /* Degree blocks */
+  .degree-block {
+    background: var(--field-block); border: 1px solid var(--line);
+    border-radius: 5px; padding: 18px 20px; margin-bottom: 12px; position: relative;
+  }
+  .degree-grid { display: grid; grid-template-columns: 160px 1fr; gap: 12px 16px; align-items: center; }
+  .degree-grid .field-label { text-align: right; margin: 0; color: var(--ink); font-size: 12.5px; font-weight: bold; }
+  .btn-add {
+    background: var(--black); color: var(--gold); border: 1px solid var(--gold-dim);
+    padding: 8px 16px; border-radius: 4px; font-family: var(--sans); font-weight: bold;
+    cursor: pointer; font-size: 12.5px; letter-spacing: .3px;
+  }
+  .btn-add:hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .btn-delete {
+    position: absolute; top: 12px; right: 12px;
+    background: #fff; border: 1px solid var(--line); color: var(--muted);
+    padding: 4px 12px; border-radius: 4px; font-family: var(--sans); font-size: 11.5px; cursor: pointer;
+  }
+  .btn-delete:hover { border-color: var(--required); color: var(--required); }
+
+  .conditional { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--gold); display: none; }
+  .conditional.show { display: block; }
+
+  /* Upload / OCR / AI */
+  .dropzone {
+    border: 1.5px dashed var(--gold-dim); border-radius: 6px;
+    padding: 26px; text-align: center; color: var(--muted);
+    background: var(--field-block); cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--gold); background: #faf6ec; }
+  .dropzone strong { color: var(--gold-dim); }
+  .file-chip {
+    display: none; margin-top: 12px; padding: 10px 14px;
+    background: #faf6ec; border: 1px solid var(--gold); border-radius: 5px;
+    font-size: 12.5px; color: var(--gold-dim); align-items: center; justify-content: space-between;
+  }
+
+  .ai-panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-head {
+    background: linear-gradient(90deg, var(--black), #2a2418);
+    color: var(--gold-bright); padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13px; letter-spacing: .3px;
+  }
+  .ai-badge {
+    font-size: 10px; letter-spacing: .8px; text-transform: uppercase;
+    background: rgba(191,160,104,.2); color: var(--gold-bright); padding: 3px 8px; border-radius: 99px;
+  }
+  .ai-body { padding: 16px; font-size: 12.5px; }
+  .ai-note {
+    font-size: 12px; color: #6b5a30; background: #fbf4e2;
+    border: 1px solid #ecdcae; border-radius: 5px; padding: 10px 12px; margin-top: 12px;
+  }
+  .ocr-out {
+    display: none; margin-top: 12px; max-height: 200px; overflow: auto;
+    background: #0f0f0f; color: var(--gold-bright);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px; line-height: 1.5;
+    padding: 12px; border-radius: 5px; white-space: pre-wrap;
+  }
+  .btn-ghost {
+    background: #fff; border: 1px solid var(--gold-dim); color: var(--gold-dim);
+    padding: 7px 14px; border-radius: 4px; font-family: var(--sans); font-weight: bold; cursor: pointer; font-size: 12px;
+  }
+  .btn-ghost:hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+  .spinner {
+    display: none; width: 14px; height: 14px; border: 2px solid #d8cfb8;
+    border-top-color: var(--gold-dim); border-radius: 50%;
+    animation: spin .7s linear infinite; vertical-align: middle; margin-left: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Declaration + submit */
+  .declaration { border: 1px solid var(--gold); border-radius: 6px; padding: 20px 22px; background: var(--field-block); }
+  .declaration-title { text-align: center; font-family: var(--serif); font-size: 19px; color: var(--black); margin: 0 0 14px; font-weight: 700; }
+  .declaration .opt { align-items: flex-start; font-size: 12.5px; line-height: 1.55; }
+  .submit-area { text-align: center; margin-top: 24px; }
+  .form-error { color: var(--required); font-style: italic; margin-bottom: 14px; display: none; }
+  .btn-submit {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 13px 46px; border-radius: 4px; font-family: var(--sans); font-weight: bold; font-size: 14px;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .btn-submit:hover { background: var(--gold-bright); }
+  .thanks { text-align: center; color: var(--muted); margin-top: 22px; font-size: 12px; }
+
+  .invalid input, .invalid select { border-color: var(--required); }
+  .err-msg { color: var(--required); font-size: 12px; margin-top: 5px; display: none; }
+  .invalid .err-msg { display: block; }
+
+  .success-banner { display: none; max-width: 1040px; margin: 22px auto; padding: 0 24px; }
+  .success-inner { background: #f2f7f3; border: 1px solid #bfe0cc; border-radius: 6px; padding: 20px 24px; color: #235c3d; }
+  .success-inner strong { color: var(--ok); }
+
+  footer { background: var(--black); color: #cfc9ba; margin-top: 40px; }
+  .footer-inner { max-width: 1120px; margin: 0 auto; padding: 40px 26px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
+  .footer-inner h4 { font-family: var(--serif); color: var(--gold); font-size: 16px; margin: 0 0 14px; font-weight: 600; }
+  .footer-inner a { color: #cfc9ba; text-decoration: none; display: block; margin-bottom: 8px; font-size: 12.5px; }
+  .footer-inner a:hover { color: var(--gold); }
+  .footer-inner p { font-size: 12.5px; margin: 0 0 6px; }
+  .footer-bar { border-top: 1px solid #262626; text-align: center; padding: 16px; font-size: 11.5px; color: #8c877c; }
+
+  @media (max-width: 860px) {
+    .nav { display: none; }
+    .footer-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .two-col, .degree-grid { grid-template-columns: 1fr; }
+    .degree-grid .field-label { text-align: left; }
+    .hero h1 { font-size: 30px; }
+    .topbar-inner { flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="consult">
+      <span class="ico">✆</span> Call For A Free Consultation
+      <span class="phone">(847) 220-1560</span>
+    </span>
+    <span class="socials">
+      <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13 22v-8h3l.5-4H13V8c0-1 .3-1.7 1.8-1.7H17V2.8C16.6 2.7 15.4 2.6 14 2.6c-2.8 0-4.7 1.7-4.7 4.9V10H6v4h3.3v8H13z"/></svg></a>
+      <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.1.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.1-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.1-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.1 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2m0 6.3A3.5 3.5 0 1 0 15.5 12 3.5 3.5 0 0 0 12 8.5m5.4-.9a.8.8 0 1 0 .8.8.8.8 0 0 0-.8-.8M12 10.3A1.7 1.7 0 1 1 10.3 12 1.7 1.7 0 0 1 12 10.3"/></svg></a>
+      <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M6.9 8.3H3.6V21h3.3V8.3zM5.2 3.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM21 21h-3.3v-6.2c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H10V8.3h3.1v1.7h.1a3.4 3.4 0 0 1 3.1-1.7c3.3 0 3.9 2.2 3.9 5V21z"/></svg></a>
+      <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.5s-.2-1.6-.9-2.3c-.8-.9-1.8-.9-2.2-1C16.7 4 12 4 12 4s-4.7 0-7.9.2c-.4.1-1.4.1-2.2 1C1.2 5.9 1 7.5 1 7.5S.8 9.4.8 11.3v1.4C.8 14.6 1 16.5 1 16.5s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.7.1 7.7.2 7.7.2s4.7 0 7.9-.2c.4-.1 1.4-.1 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8v-1.4c0-1.9-.2-3.8-.2-3.8zM9.8 15.1V8.9l5 3.1-5 3.1z"/></svg></a>
+    </span>
+  </div>
+</div>
+
+<!-- ============ MASTHEAD ============ -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="lockup">
+      <span class="mk-mark">MK</span>
+      <span class="rule"></span>
+      <span class="lockup-text">
+        <div class="eyebrow">Law Offices Of</div>
+        <div class="firm">Mary Kennedy</div>
+      </span>
+    </div>
+    <nav class="nav">
+      <a href="#">About Us</a>
+      <a href="#">Services</a>
+      <a href="#">Testimonials</a>
+      <a href="#">Resources</a>
+      <a href="#">Events</a>
+      <a href="#">Contact Us</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="kicker">Employment-Based &amp; Extraordinary-Ability Petitions</div>
+  <div class="gold-underline"></div>
+  <h1 class="serif">Case Evaluation Questionnaire</h1>
+  <p>This confidential questionnaire helps our attorneys assess your eligibility for employment-based
+     immigrant petitions. The strength of your evaluation depends on the completeness of your responses.</p>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0% complete</div>
+  </div>
+</div>
+
+<!-- ============ SUCCESS BANNER ============ -->
+<div class="success-banner" id="successBanner">
+  <div class="success-inner">
+    <strong>Submission received.</strong> Thank you for completing the questionnaire.
+    Our attorney will review your responses and contact you within 24 business hours.
+    <div style="font-size:11.5px;margin-top:8px;color:#3a7a56">
+      (Demo build — no data was transmitted. Wire the <code>onSubmit</code> handler to your backend to store responses.)
+    </div>
+  </div>
+</div>
+
+<form id="intakeForm" novalidate>
+
+  <!-- ================= PART 1 ================= -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Part 1 — Background Information &amp; Petition Category</h2>
+      <p>This section helps us understand your basic information and preferred petition category.</p>
+    </div>
+    <div class="part-body">
+
+      <div class="q" data-required>
+        <p class="q-title">1. Name and Salutation <span class="req">* Required</span></p>
+        <p class="q-help">Please select the appropriate salutation to address you in future correspondence.</p>
+        <div class="opts" role="radiogroup">
+          <label class="opt"><input type="radio" name="salutation" value="Mr." /> Mr.</label>
+          <label class="opt"><input type="radio" name="salutation" value="Ms." /> Ms.</label>
+          <label class="opt"><input type="radio" name="salutation" value="Dr." /> Dr.</label>
+          <label class="opt"><input type="radio" name="salutation" value="Other" data-toggle="salutationOther" /> Other (please specify)</label>
+        </div>
+        <div class="conditional" id="salutationOther">
+          <label class="field-label">Please specify</label>
+          <input type="text" name="salutationOtherText" placeholder="e.g., Mx., Prof." />
+        </div>
+        <p class="q-help" style="margin-top:14px">Please enter your full legal name in English as shown in your passport or official documents.</p>
+        <div class="two-col">
+          <div>
+            <input type="text" name="firstName" data-req placeholder="First Name" />
+            <div class="err-msg">First name is required.</div>
+          </div>
+          <div>
+            <input type="text" name="lastName" data-req placeholder="Last Name" />
+            <div class="err-msg">Last name is required.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">2. Country of Birth <span class="req">* Required</span></p>
+        <p class="q-hint">As shown on your birth certificate or passport.</p>
+        <select name="countryOfBirth" data-req id="countrySelect"><option value="">— Select country —</option></select>
+        <div class="err-msg">Please select your country of birth.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">3. Email Address <span class="req">* Required</span></p>
+        <p class="q-help">Please provide your personal email address. <em>We primarily use email for communication.</em></p>
+        <input type="email" name="email" data-req placeholder="you@example.com" />
+        <div class="err-msg">A valid email address is required.</div>
+      </div>
+
+      <div class="q">
+        <p class="q-title">4. Phone Number</p>
+        <p class="q-help">Please enter your mobile phone number, including the country code.
+          <em>(For record lookup and SMS notification if an offer is extended.)</em></p>
+        <div class="row-inline">
+          <select name="phoneCode" class="phone-code" id="phoneCodeSelect"></select>
+          <input type="tel" name="phone" placeholder="Phone number" />
+        </div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">5. Petition Category <span class="req">* Required</span></p>
+        <p class="q-help">Please select the type(s) of petition you are considering:</p>
+        <div class="opts stack">
+          <label class="opt"><input type="checkbox" name="category" value="EB-2 NIW" /> EB-2 NIW (National Interest Waiver — self-petitioned)</label>
+          <label class="opt"><input type="checkbox" name="category" value="EB-1A" /> EB-1A (Alien of Extraordinary Ability — self-petitioned)</label>
+          <label class="opt"><input type="checkbox" name="category" value="EB-1B" /> EB-1B (Outstanding Researcher/Professor — employer-sponsored)</label>
+          <label class="opt"><input type="checkbox" name="category" value="O-1A" /> O-1A (Extraordinary Ability — employer-sponsored)</label>
+          <label class="opt"><input type="checkbox" name="category" value="Not sure" /> I'm not sure. Please recommend based on my credentials.</label>
+        </div>
+        <div class="err-msg">Please select at least one category.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">6. Current Visa Status <span class="req">* Required</span></p>
+        <p class="q-hint">Please select your current visa status, if applicable. If you are not currently in the U.S. or do not hold a valid U.S. visa, please select "Not in the U.S."</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="visa" value="F-1" /> F-1</label>
+          <label class="opt"><input type="radio" name="visa" value="OPT" /> OPT</label>
+          <label class="opt"><input type="radio" name="visa" value="H-1B" /> H-1B</label>
+          <label class="opt"><input type="radio" name="visa" value="J-1" /> J-1</label>
+          <label class="opt"><input type="radio" name="visa" value="O-1" /> O-1</label>
+          <label class="opt"><input type="radio" name="visa" value="B1/B2" /> B1/B2</label>
+          <label class="opt"><input type="radio" name="visa" value="Not in the U.S." /> Not in the U.S.</label>
+          <label class="opt"><input type="radio" name="visa" value="Other" /> Other</label>
+        </div>
+        <div class="err-msg">Please select your current visa status.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Part 2 — Academic &amp; Professional Background</h2>
+      <p>This section allows us to evaluate your academic history, professional experience, and research contributions.</p>
+    </div>
+    <div class="part-body">
+
+      <div class="q" data-required>
+        <p class="q-title">7. Field of Study <span class="req">* Required</span></p>
+        <p class="q-hint">Select the academic field that best matches your primary research or professional focus. If your field is not listed, select "Others" and specify below.</p>
+        <select name="field" data-req id="fieldSelect">
+          <option value="">— Select field —</option>
+          <option>Agricultural Sciences</option><option>Biology &amp; Biochemistry</option><option>Chemistry</option>
+          <option>Clinical Medicine</option><option>Computer Science</option><option>Economics &amp; Business</option>
+          <option>Engineering</option><option>Environment/Ecology</option><option>Geosciences</option>
+          <option>Immunology</option><option>Materials Science</option><option>Mathematics</option>
+          <option>Microbiology</option><option>Molecular Biology &amp; Genetics</option><option>Neuroscience &amp; Behavior</option>
+          <option>Pharmacology &amp; Toxicology</option><option>Physics</option><option>Plant &amp; Animal Science</option>
+          <option>Psychiatry/Psychology</option><option>Social Sciences</option><option value="Others">Others (specify)</option>
+        </select>
+        <div class="err-msg">Please select your field of study.</div>
+        <div class="conditional" id="fieldOther">
+          <label class="field-label">Please specify your exact area</label>
+          <input type="text" name="fieldOtherText" placeholder="e.g., Applied Machine Learning" />
+        </div>
+      </div>
+
+      <div class="q">
+        <p class="q-title">8. Academic Degree</p>
+        <p class="q-help">a. Please list all degrees you have earned. (Click "+ Add" to enter additional degrees.)</p>
+        <div id="earnedDegrees"></div>
+        <button type="button" class="btn-add" onclick="addDegree('earnedDegrees', earnedTypes, false)">+ Add Additional Degree</button>
+        <p class="q-help" style="margin-top:22px">b. Please indicate if you are currently enrolled in an advanced degree program.</p>
+        <div id="progressDegrees"></div>
+        <button type="button" class="btn-add" onclick="addDegree('progressDegrees', progressTypes, true)">+ Add Additional Degree</button>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">9. Are you currently employed? <span class="req">* Required</span></p>
+        <p class="q-help">Please indicate whether you are currently employed, and enter your current position and institution if applicable.</p>
+        <div class="opts stack">
+          <label class="opt"><input type="radio" name="employed" value="Yes" data-toggle="employedYes" /> Yes</label>
+          <label class="opt"><input type="radio" name="employed" value="No" /> No</label>
+        </div>
+        <div class="conditional" id="employedYes">
+          <div class="two-col">
+            <div><label class="field-label">Current position</label><input type="text" name="position" placeholder="e.g., Research Scientist" /></div>
+            <div><label class="field-label">Institution / Employer</label><input type="text" name="institution" placeholder="e.g., Acme Labs" /></div>
+          </div>
+        </div>
+        <div class="err-msg">Please indicate your employment status.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">10. Citation Profile Link <span class="req">* Required</span></p>
+        <p class="q-help">Please provide a link to your Google Scholar, ResearchGate, Impactio, or other citation database profile.</p>
+        <input type="url" name="citationLink" data-req placeholder="https://scholar.google.com/citations?user=..." />
+        <div class="err-msg">A citation profile link is required.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">11. Number of Citations <span class="req">* Required</span></p>
+        <p class="q-help">Please enter the highest total count from the available databases. Enter "0" if you do not have any citations.</p>
+        <input type="number" name="citations" data-req min="0" placeholder="0" />
+        <div class="err-msg">Please enter a number of citations.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">12. Number of Total Publications <span class="req">* Required</span></p>
+        <p class="q-hint">Include peer-reviewed journal articles and conference papers with full proceedings. Do not include posters, abstracts, or unpublished drafts.</p>
+        <select name="publications" data-req>
+          <option value="">— Select —</option>
+          <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+          <option>10</option><option>11</option><option>12</option><option>13</option><option>14</option>
+          <option>15</option><option>&gt;15</option>
+        </select>
+        <div class="err-msg">Please select the number of publications.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">13. Year of Most Recent Research Article <span class="req">* Required</span></p>
+        <p class="q-hint">Enter the year your most recent peer-reviewed research article was published or accepted. Do not include manuscripts still under review or in preparation.</p>
+        <input type="number" name="recentYear" data-req min="1950" max="2030" placeholder="YYYY" style="max-width:200px" />
+        <div class="err-msg">Please enter a valid year.</div>
+      </div>
+
+      <div class="q">
+        <p class="q-title">14. Number of Papers Reviewed</p>
+        <p class="q-hint">Total number of peer-reviewed journal/conference papers you have reviewed as an invited peer reviewer. Review experience is required if you are interested in EB-1A or O-1A visas.</p>
+        <select name="reviewed" style="max-width:280px">
+          <option value="">— Select —</option><option>0</option><option>1–4</option><option>5–9</option><option>&gt;10</option>
+        </select>
+        <label class="opt" style="margin-top:12px">
+          <input type="checkbox" name="reviewConfirm" />
+          I confirm that the above number can be supported by evidence (e.g., thank-you emails, editorial system logs).
+        </label>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">15. Do you have any granted or pending patents? <span class="req">* Required</span></p>
+        <div class="opts stack">
+          <label class="opt"><input type="radio" name="patents" value="Yes" /> Yes</label>
+          <label class="opt"><input type="radio" name="patents" value="No" /> No</label>
+        </div>
+        <div class="err-msg">Please indicate your patent status.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">16. Have you received any funding for your work? <span class="req">* Required</span></p>
+        <div class="opts stack">
+          <label class="opt"><input type="radio" name="funding" value="Yes" /> Yes</label>
+          <label class="opt"><input type="radio" name="funding" value="No" /> No</label>
+        </div>
+        <div class="err-msg">Please indicate whether you have received funding.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PART 3 ================= -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Part 3 — Future Plans &amp; Research Continuity</h2>
+      <p>This section helps us determine your continued contributions and future directions.</p>
+    </div>
+    <div class="part-body">
+
+      <div class="q" data-required>
+        <p class="q-title">17. Do you continue to conduct research and publish papers aligned with your proposed endeavor? <span class="req">* Required</span></p>
+        <p class="q-hint">Ongoing contributions — research, publications, patents, or industry impact — help demonstrate that you remain active in your field. USCIS evaluates whether your current and past efforts support your ability to pursue your proposed endeavor.</p>
+        <div class="opts stack">
+          <label class="opt"><input type="radio" name="continuity" value="Yes" data-toggle="continuityYes" /> Yes, I am still active in conducting research and publishing papers.</label>
+          <div class="conditional" id="continuityYes" style="margin-left:24px">
+            <label class="field-label">I expect to publish another paper in (MM/YYYY)</label>
+            <input type="month" name="nextPaper" style="max-width:220px" />
+          </div>
+          <label class="opt"><input type="radio" name="continuity" value="No" /> No, I will stop conducting research or publishing papers altogether.</label>
+        </div>
+        <div class="err-msg">Please make a selection.</div>
+      </div>
+
+      <div class="q" data-required>
+        <p class="q-title">18. Is your planned work aligned with your prior education, publications, and citations? <span class="req">* Required</span></p>
+        <p class="q-hint">This includes academic research, commercial R&amp;D, or any role where your work is directly related to your proposed contributions.</p>
+        <div class="opts stack">
+          <label class="opt"><input type="radio" name="aligned" value="Yes" /> Yes</label>
+          <label class="opt"><input type="radio" name="aligned" value="No" /> No</label>
+        </div>
+        <div class="err-msg">Please make a selection.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PART 4 ================= -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Part 4 — Additional Information &amp; Final Declarations</h2>
+      <p>This section includes final documents, feedback, and a confirmation regarding the authenticity of your information.</p>
+    </div>
+    <div class="part-body">
+
+      <div class="q" data-required>
+        <p class="q-title">19. Upload your most recent CV / Résumé (in English) <span class="req">* Required</span></p>
+        <p class="q-hint">We strongly recommend uploading your latest CV to ensure a thorough evaluation. It should include education, employment history, and — if applicable — publication history and research activities. Accepted formats: PDF, DOCX, PNG, JPG.</p>
+        <div class="dropzone" id="dropzone">
+          <div>⬆︎ Drag and drop your file here, or <strong>browse</strong></div>
+          <input type="file" id="cvInput" name="cv" accept=".pdf,.docx,.png,.jpg,.jpeg" hidden />
+        </div>
+        <div class="file-chip" id="fileChip">
+          <span id="fileName"></span>
+          <button type="button" class="btn-ghost" style="padding:3px 10px" onclick="clearFile()">Remove</button>
+        </div>
+        <div class="err-msg">Please upload your CV.</div>
+
+        <div class="ai-panel">
+          <div class="ai-head">
+            <span>Résumé Pre-Screening</span>
+            <span class="ai-badge">MK Immigration Law · AI Assist</span>
+          </div>
+          <div class="ai-body">
+            <p style="margin-top:0">Extract text from an image-based CV and generate a preliminary petition-fit read before an attorney reviews the file.</p>
+            <button type="button" class="btn-ghost" id="ocrBtn" onclick="runOCR()" disabled>Extract text (OCR) <span class="spinner" id="ocrSpin"></span></button>
+            <button type="button" class="btn-ghost" id="screenBtn" onclick="runScreening()" disabled style="margin-left:8px">Run AI pre-screening <span class="spinner" id="screenSpin"></span></button>
+            <div class="ocr-out" id="ocrOut"></div>
+            <div class="ai-note">
+              <strong>Note for implementation:</strong> OCR runs entirely in the browser (Tesseract.js) and works in this file.
+              The AI pre-screening button is a <strong>placeholder</strong> — the actual credential analysis must run on your backend,
+              where the API key stays server-side. Never place an API key in this file: it is public on GitHub and would be scraped
+              and abused. Wire <code>runScreening()</code> to <code>POST</code> the extracted text to your backend endpoint.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q">
+        <p class="q-title">20. How did you hear about us? (Select all that apply)</p>
+        <div class="opts stack">
+          <label class="opt"><input type="checkbox" name="source" value="Google Search" /> Google Search</label>
+          <label class="opt"><input type="checkbox" name="source" value="Immigration Forum" /> Immigration Forum</label>
+          <label class="opt"><input type="checkbox" name="source" value="Facebook Group" /> Immigration Facebook Group</label>
+          <label class="opt"><input type="checkbox" name="source" value="Telegram" /> Telegram</label>
+          <label class="opt"><input type="checkbox" name="source" value="Referral" /> Referral</label>
+          <label class="opt"><input type="checkbox" name="source" value="Other" /> Other</label>
+        </div>
+      </div>
+
+      <div class="q" data-required>
+        <div class="declaration">
+          <p class="declaration-title serif">Declaration of Authenticity</p>
+          <label class="opt">
+            <input type="checkbox" name="declaration" data-req-check />
+            I certify that all information and materials I have provided are true, complete, and accurate to the best of my
+            knowledge. I understand that any misrepresentation may lead to refusal of service, contract termination, or legal
+            consequences, including denial of any refund. <span class="req">* Required</span>
+          </label>
+        </div>
+        <div class="err-msg" style="text-align:center">You must certify the declaration to submit.</div>
+      </div>
+
+      <div class="submit-area">
+        <p class="form-error" id="formError">Please fill out all required fields.</p>
+        <button type="submit" class="btn-submit">Submit Questionnaire</button>
+        <p class="thanks">Our attorney will review your submission and contact you within 24 hours during business days.</p>
+      </div>
+
+    </div>
+  </section>
+</form>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>Quick Links</h4>
+      <a href="#">Home</a><a href="#">About Us</a><a href="#">Contact Us</a>
+      <h4 style="margin-top:24px">Office Hours</h4>
+      <p>Monday – Friday</p><p>9 AM – 5 PM</p>
+    </div>
+    <div>
+      <h4>Office Locations</h4>
+      <p>1750 E Golf Rd, Ste 1138<br>Schaumburg, IL 60173, USA</p>
+      <p>Mall Of India, 776 Illinois Rte 59,<br>Suite 191, Naperville, IL 60540, USA</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>Phone: (847) 220-1560</p>
+      <p>Phone: (312) 878-1255</p>
+      <p>Email: <a href="mailto:legal@mkimmigrationlaw.com" style="display:inline;color:var(--gold)">legal@mkimmigrationlaw.com</a></p>
+    </div>
+  </div>
+  <div class="footer-bar">© <span id="year"></span> Law Offices of Mary Kennedy — MK Immigration Law. This questionnaire does not create an attorney–client relationship.</div>
+</footer>
+
+<script>
+/* ---------- Country + dialing code data ---------- */
+const countries = [
+  ["Afghanistan","+93"],["Albania","+355"],["Algeria","+213"],["Andorra","+376"],["Angola","+244"],
+  ["Argentina","+54"],["Australia","+61"],["Austria","+43"],["Bangladesh","+880"],["Belgium","+32"],
+  ["Brazil","+55"],["Canada","+1"],["China","+86"],["Colombia","+57"],["Denmark","+45"],
+  ["Egypt","+20"],["Ethiopia","+251"],["France","+33"],["Germany","+49"],["Ghana","+233"],
+  ["Greece","+30"],["India","+91"],["Indonesia","+62"],["Iran","+98"],["Iraq","+964"],
+  ["Ireland","+353"],["Israel","+972"],["Italy","+39"],["Japan","+81"],["Kenya","+254"],
+  ["Malaysia","+60"],["Mexico","+52"],["Nepal","+977"],["Netherlands","+31"],["New Zealand","+64"],
+  ["Nigeria","+234"],["Pakistan","+92"],["Philippines","+63"],["Poland","+48"],["Portugal","+351"],
+  ["Russia","+7"],["Saudi Arabia","+966"],["Singapore","+65"],["South Africa","+27"],["South Korea","+82"],
+  ["Spain","+34"],["Sri Lanka","+94"],["Sweden","+46"],["Switzerland","+41"],["Taiwan","+886"],
+  ["Thailand","+66"],["Turkey","+90"],["Ukraine","+380"],["United Arab Emirates","+971"],
+  ["United Kingdom","+44"],["United States","+1"],["Vietnam","+84"],["Other","—"]
+];
+const countrySel = document.getElementById('countrySelect');
+const phoneSel   = document.getElementById('phoneCodeSelect');
+countries.forEach(([name,code]) => {
+  countrySel.insertAdjacentHTML('beforeend', `<option value="${name}">${name}</option>`);
+  if (code !== "—") phoneSel.insertAdjacentHTML('beforeend', `<option value="${code}">${name} (${code})</option>`);
+});
+[...phoneSel.options].forEach(o => { if (o.text.includes("India")) o.selected = true; });
+
+/* ---------- Degree blocks ---------- */
+const earnedTypes   = ["PhD","Master","MD","MBBS","Bachelor","Other"];
+const progressTypes = ["PhD (in progress)","Master (in progress)","MD (in progress)","MBBS (in progress)","Bachelor (in progress)","Other"];
+let degreeCounter = 0;
+function addDegree(containerId, types, inProgress) {
+  degreeCounter++;
+  const id = 'deg' + degreeCounter;
+  const opts = types.map(t => `<option>${t}</option>`).join('');
+  const dateLabel = inProgress ? "Expected Graduation Date" : "Year Degree was Awarded";
+  const dateField = inProgress
+    ? `<input type="month" name="${id}_date" />`
+    : `<input type="number" name="${id}_year" min="1950" max="2030" placeholder="YYYY" />`;
+  const html = `
+    <div class="degree-block" id="${id}">
+      <button type="button" class="btn-delete" onclick="document.getElementById('${id}').remove(); updateProgress();">Delete</button>
+      <div class="degree-grid">
+        <label class="field-label">Type</label>
+        <select name="${id}_type"><option value="">— Select —</option>${opts}</select>
+        <label class="field-label">Major</label>
+        <input type="text" name="${id}_major" placeholder='e.g., "Electrical Engineering"' />
+        <label class="field-label">University Name</label>
+        <input type="text" name="${id}_univ" placeholder='e.g., "Stanford University"' />
+        <label class="field-label">${dateLabel}</label>
+        ${dateField}
+        <label class="field-label">Related to your proposed endeavor?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="${id}_related" value="Yes" /> Yes</label>
+          <label class="opt"><input type="radio" name="${id}_related" value="No" /> No</label>
+          <label class="opt"><input type="radio" name="${id}_related" value="Not Sure" /> Not Sure</label>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById(containerId).insertAdjacentHTML('beforeend', html);
+  updateProgress();
+}
+addDegree('earnedDegrees', earnedTypes, false);
+addDegree('progressDegrees', progressTypes, true);
+
+/* ---------- Conditional reveals ---------- */
+document.querySelectorAll('input[data-toggle]').forEach(inp => {
+  inp.addEventListener('change', () => {
+    const target = document.getElementById(inp.dataset.toggle);
+    if (inp.type === 'radio') {
+      document.querySelectorAll(`input[name="${inp.name}"]`).forEach(r => {
+        if (r.dataset.toggle) document.getElementById(r.dataset.toggle)?.classList.remove('show');
+      });
+    }
+    if (inp.checked) target.classList.add('show'); else target.classList.remove('show');
+  });
+});
+
+/* ---------- File upload + OCR ---------- */
+const dropzone = document.getElementById('dropzone');
+const cvInput  = document.getElementById('cvInput');
+const fileChip = document.getElementById('fileChip');
+const fileName = document.getElementById('fileName');
+let currentFile = null;
+dropzone.addEventListener('click', () => cvInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('drag'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+cvInput.addEventListener('change', () => { if (cvInput.files.length) handleFile(cvInput.files[0]); });
+function handleFile(file) {
+  currentFile = file;
+  fileName.textContent = file.name + '  (' + Math.round(file.size/1024) + ' KB)';
+  fileChip.style.display = 'flex';
+  const isImage = /\.(png|jpe?g)$/i.test(file.name);
+  document.getElementById('ocrBtn').disabled = !isImage;
+  document.getElementById('screenBtn').disabled = false;
+  document.getElementById('ocrOut').style.display = 'none';
+  if (!isImage) document.getElementById('ocrBtn').title = 'OCR here supports image files. PDF/DOCX text extraction runs on the backend.';
+  updateProgress();
+}
+function clearFile() {
+  currentFile = null; cvInput.value = '';
+  fileChip.style.display = 'none';
+  document.getElementById('ocrBtn').disabled = true;
+  document.getElementById('screenBtn').disabled = true;
+  document.getElementById('ocrOut').style.display = 'none';
+  updateProgress();
+}
+let extractedText = '';
+async function runOCR() {
+  if (!currentFile) return;
+  const out = document.getElementById('ocrOut'), spin = document.getElementById('ocrSpin'), btn = document.getElementById('ocrBtn');
+  out.style.display = 'block'; out.textContent = 'Loading OCR engine…';
+  spin.style.display = 'inline-block'; btn.disabled = true;
+  try {
+    const { data } = await Tesseract.recognize(currentFile, 'eng', {
+      logger: m => { if (m.status === 'recognizing text') out.textContent = 'Recognizing… ' + Math.round(m.progress*100) + '%'; }
+    });
+    extractedText = data.text.trim();
+    out.textContent = extractedText || '(No text detected — the image may be low resolution.)';
+  } catch (err) { out.textContent = 'OCR failed: ' + err.message; }
+  finally { spin.style.display = 'none'; btn.disabled = false; }
+}
+
+/* ---------- AI pre-screening : PLACEHOLDER ----------
+   In production this must POST to YOUR backend, which holds the API key. Do NOT call the model provider from this file. */
+async function runScreening() {
+  const out = document.getElementById('ocrOut'), spin = document.getElementById('screenSpin'), btn = document.getElementById('screenBtn');
+  spin.style.display = 'inline-block'; btn.disabled = true;
+  out.style.display = 'block'; out.textContent = 'Contacting screening service…';
+  await new Promise(r => setTimeout(r, 1200));
+  out.textContent =
+`[ DEMO — no live model called ]
+
+Backend not connected. In production, this returns a structured
+pre-screening from the attorney's rubric, e.g.:
+
+  petition_fit:
+    EB-2 NIW : strong
+    EB-1A    : moderate — needs stronger evidence of awards/media
+  detected:
+    degrees       : 1 (Master, in progress)
+    publications  : parsed from CV text
+    citations     : cross-checked with Q11
+  attorney_flags:
+    - Verify authorship on listed papers
+    - Confirm review count against editorial logs
+
+Wire runScreening() to POST the OCR text + form answers to your
+server endpoint. The API key must stay server-side.`;
+  spin.style.display = 'none'; btn.disabled = false;
+}
+
+/* ---------- Progress meter ---------- */
+function updateProgress() {
+  const requiredBlocks = document.querySelectorAll('.q[data-required]');
+  let done = 0;
+  requiredBlocks.forEach(q => { if (isBlockFilled(q)) done++; });
+  const pct = Math.round((done / requiredBlocks.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% complete';
+}
+function isBlockFilled(q) {
+  const radios = q.querySelectorAll('input[type=radio]');
+  const radioNames = new Set([...radios].map(r => r.name));
+  for (const n of radioNames) {
+    if (![...q.querySelectorAll(`input[name="${n}"]`)].some(r => r.checked)) { if (!n.includes('_related')) return false; }
+  }
+  if (q.querySelector('input[name="category"]')) { if (![...q.querySelectorAll('input[name="category"]')].some(c => c.checked)) return false; }
+  if (q.querySelector('input[data-req-check]')) { if (!q.querySelector('input[data-req-check]').checked) return false; }
+  const reqFields = q.querySelectorAll('[data-req]');
+  for (const f of reqFields) { if (!f.value.trim()) return false; }
+  if (q.querySelector('#cvInput')) { if (!currentFile) return false; }
+  return true;
+}
+document.getElementById('intakeForm').addEventListener('input', updateProgress);
+document.getElementById('intakeForm').addEventListener('change', updateProgress);
+
+/* ---------- Validation + submit ---------- */
+document.getElementById('intakeForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  let valid = true;
+  document.querySelectorAll('.q').forEach(q => q.classList.remove('invalid'));
+  document.querySelectorAll('.q[data-required]').forEach(q => {
+    const emailF = q.querySelector('input[type=email][data-req]');
+    if (emailF && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailF.value)) { q.classList.add('invalid'); valid = false; return; }
+    if (!isBlockFilled(q)) { q.classList.add('invalid'); valid = false; }
+  });
+  const formError = document.getElementById('formError');
+  if (!valid) {
+    formError.style.display = 'block';
+    const firstInvalid = document.querySelector('.q.invalid');
+    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  formError.style.display = 'none';
+  const fd = new FormData(this);
+  const payload = Object.fromEntries(fd.entries());
+  payload.category = [...document.querySelectorAll('input[name=category]:checked')].map(c => c.value);
+  payload.source   = [...document.querySelectorAll('input[name=source]:checked')].map(c => c.value);
+  payload.ocrText  = extractedText;
+  console.log('Intake payload (send this to your backend):', payload);
+  /* TODO: replace console.log with a real POST to your backend endpoint. */
+  this.style.display = 'none';
+  document.getElementById('successBanner').style.display = 'block';
+  document.getElementById('successBanner').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+updateProgress();
+</script>
+</body>
+</html>
