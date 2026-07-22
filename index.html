@@ -635,23 +635,8 @@
 
         <div class="ai-panel">
           <div class="ai-head">
-            <span>Résumé Pre-Screening</span>
-            <span class="ai-badge">MK Immigration Law · AI Assist</span>
-          </div>
-          <div class="ai-body">
-            <p style="margin-top:0">Extract text from an image-based CV and generate a preliminary petition-fit read before an attorney reviews the file.</p>
-            <button type="button" class="btn-ghost" id="ocrBtn" onclick="runOCR()" disabled>Extract text (OCR) <span class="spinner" id="ocrSpin"></span></button>
-            <button type="button" class="btn-ghost" id="screenBtn" onclick="runScreening()" disabled style="margin-left:8px">Run AI pre-screening <span class="spinner" id="screenSpin"></span></button>
-            <div class="ocr-out" id="ocrOut"></div>
-            <div class="ai-note">
-              <strong>Note for implementation:</strong> OCR runs entirely in the browser (Tesseract.js) and works in this file.
-              The AI pre-screening button is a <strong>placeholder</strong> — the actual credential analysis must run on your backend,
-              where the API key stays server-side. Never place an API key in this file: it is public on GitHub and would be scraped
-              and abused. Wire <code>runScreening()</code> to <code>POST</code> the extracted text to your backend endpoint.
-            </div>
-          </div>
         </div>
-      </div>
+      </div> 
 
       <div class="q">
         <p class="q-title">20. How did you hear about us? (Select all that apply)</p>
