@@ -488,17 +488,69 @@
       </div>
 
       <div class="q" data-required>
-        <p class="q-title">10. Citation Profile Link <span class="req">* Required</span></p>
-        <p class="q-help">Please provide a link to your Google Scholar, ResearchGate, Impactio, or other citation database profile.</p>
-        <input type="url" name="citationLink" data-req placeholder="https://scholar.google.com/citations?user=..." />
-        <div class="err-msg">A citation profile link is required.</div>
-      </div>
+        <p class="q-title">10. Citation Profile <span class="req">* Required</span></p>
+        <p class="q-help">Enter your ORCID iD or a link to your Google Scholar / ResearchGate profile. We will look up your publication and citation record automatically so you do not have to enter it by hand.</p>
 
-      <div class="q" data-required>
-        <p class="q-title">11. Number of Citations <span class="req">* Required</span></p>
-        <p class="q-help">Please enter the highest total count from the available databases. Enter "0" if you do not have any citations.</p>
-        <input type="number" name="citations" data-req min="0" placeholder="0" />
-        <div class="err-msg">Please enter a number of citations.</div>
+        <div class="two-col">
+          <div>
+            <label class="field-label">ORCID iD <em style="color:var(--muted);font-style:normal">(preferred)</em></label>
+            <input type="text" name="orcid" id="orcidInput" placeholder="0000-0002-1825-0097" />
+          </div>
+          <div>
+            <label class="field-label">or Profile URL</label>
+            <input type="url" name="citationLink" id="profileUrlInput" placeholder="https://scholar.google.com/citations?user=..." />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button type="button" class="btn-ghost" id="lookupBtn" onclick="lookupCitations()">Look up my record</button>
+          <span id="lookupStatus" class="q-hint" style="margin-left:10px"></span>
+        </div>
+
+        <!-- Confirm-identity step: shown after a successful lookup -->
+        <div class="conditional" id="lookupResult">
+          <p class="q-hint" style="margin-top:10px">We found this profile. Please confirm it is you before continuing.</p>
+          <div class="field-block" style="padding:12px 14px;background:var(--field-block);border:1px solid var(--line);border-radius:var(--radius)">
+            <div><strong id="lkName">—</strong></div>
+            <div class="q-hint" id="lkAffil" style="margin:2px 0 8px">—</div>
+            <div class="two-col">
+              <div><label class="field-label">Citations</label><div id="lkCitations">—</div></div>
+              <div><label class="field-label">Publications</label><div id="lkWorks">—</div></div>
+            </div>
+            <div class="q-hint" id="lkSource" style="margin-top:8px">—</div>
+          </div>
+          <div class="opts stack" style="margin-top:10px">
+            <label class="opt"><input type="radio" name="citationConfirm" value="Confirmed" data-toggle="" onchange="setVerified(true)" /> Yes, this is my profile.</label>
+            <label class="opt"><input type="radio" name="citationConfirm" value="Not me" onchange="setVerified(false)" /> No, this is not me — let me enter my figures manually.</label>
+          </div>
+        </div>
+
+        <!-- Manual fallback: no ORCID, private profile, or wrong match -->
+        <div style="margin-top:14px">
+          <label class="opt"><input type="checkbox" id="manualToggle" onchange="toggleManual(this.checked)" /> I don't have a public profile — let me enter my figures manually</label>
+        </div>
+        <div class="conditional" id="manualBlock">
+          <p class="q-hint">These figures will be recorded as self-reported and confirmed by our team during review.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label">Number of citations</label>
+              <input type="number" name="citationsManual" min="0" placeholder="0" />
+            </div>
+            <div>
+              <label class="field-label">Where this figure comes from</label>
+              <input type="text" name="citationsManualSource" placeholder="e.g., Google Scholar, Scopus" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden fields submitted to the server -->
+        <input type="hidden" name="citationsVerified" id="citationsVerified" />
+        <input type="hidden" name="worksVerified" id="worksVerified" />
+        <input type="hidden" name="citationSource" id="citationSource" />
+        <input type="hidden" name="citationProfileId" id="citationProfileId" />
+        <input type="hidden" name="citationStatus" id="citationStatus" value="none" data-req />
+
+        <div class="err-msg">Please look up and confirm your citation profile, or enter your figures manually.</div>
       </div>
 
       <div class="q" data-required>
@@ -781,8 +833,13 @@ function isBlockFilled(q) {
   const radios = q.querySelectorAll('input[type=radio]');
   const radioNames = new Set([...radios].map(r => r.name));
   for (const n of radioNames) {
-    if (![...q.querySelectorAll(`input[name="${n}"]`)].some(r => r.checked)) { if (!n.includes('_related')) return false; }
+    if (![...q.querySelectorAll(`input[name="${n}"]`)].some(r => r.checked)) {
+      if (!n.includes('_related') && n !== 'citationConfirm') return false;
+    }
   }
+  // Citation block is complete only once verified or explicitly self-reported
+  const cs = q.querySelector('#citationStatus');
+  if (cs && (cs.value === 'none' || cs.value === 'pending_confirmation')) return false;
   if (q.querySelector('input[name="category"]')) { if (![...q.querySelectorAll('input[name="category"]')].some(c => c.checked)) return false; }
   if (q.querySelector('input[data-req-check]')) { if (!q.querySelector('input[data-req-check]').checked) return false; }
   const reqFields = q.querySelectorAll('[data-req]');
@@ -823,6 +880,121 @@ document.getElementById('intakeForm').addEventListener('submit', function(e) {
 });
 
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* =========================================================================
+   CITATION AUTO-PULL
+   -------------------------------------------------------------------------
+   IMPORTANT — this cannot be finished in the browser alone.
+
+   The lookup must run on OUR server, not here, because:
+     - API keys must never be exposed in client-side code
+     - Google Scholar / SerpApi cannot be called directly from a browser (CORS)
+     - we need to store both the verified and self-reported values server-side
+
+   BACKEND TO BUILD:  POST /api/citations/lookup
+     request : { orcid?: string, profileUrl?: string }
+     response: { name, affiliation, citations, works, source, profileId }
+
+   SOURCE OPTIONS (pending CEO decision):
+     A) OpenAlex / Semantic Scholar — free, open, keyed on ORCID. Counts will
+        NOT match what the client sees on their own Google Scholar page.
+     B) SerpApi — paid, matches Google Scholar exactly, more fragile.
+     Since the client-facing provisional score is descoped, the client never
+     sees this figure — only the reviewing attorney does — so (A) is likely
+     sufficient for v1.
+   ========================================================================= */
+
+async function lookupCitations() {
+  const orcid  = document.getElementById('orcidInput').value.trim();
+  const url    = document.getElementById('profileUrlInput').value.trim();
+  const status = document.getElementById('lookupStatus');
+  const btn    = document.getElementById('lookupBtn');
+
+  if (!orcid && !url) {
+    status.textContent = 'Enter an ORCID iD or a profile URL first.';
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = 'Looking up your record…';
+
+  try {
+    // ---- REPLACE THIS BLOCK WITH THE REAL BACKEND CALL ----
+    // const res = await fetch('/api/citations/lookup', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ orcid, profileUrl: url })
+    // });
+    // if (!res.ok) throw new Error('lookup failed');
+    // const data = await res.json();
+
+    // Placeholder response so the flow is reviewable before the backend exists:
+    await new Promise(r => setTimeout(r, 700));
+    const data = {
+      name: 'Sample Researcher',
+      affiliation: 'Sample University — Department of Sample Studies',
+      citations: 0,
+      works: 0,
+      source: 'OpenAlex (placeholder — backend not yet connected)',
+      profileId: orcid || url
+    };
+    // -------------------------------------------------------
+
+    showLookupResult(data);
+    status.textContent = '';
+  } catch (e) {
+    status.textContent = 'We could not find that profile. You can enter your figures manually below.';
+    document.getElementById('lookupResult').classList.remove('show');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showLookupResult(d) {
+  document.getElementById('lkName').textContent      = d.name || '—';
+  document.getElementById('lkAffil').textContent     = d.affiliation || '';
+  document.getElementById('lkCitations').textContent = (d.citations ?? '—');
+  document.getElementById('lkWorks').textContent     = (d.works ?? '—');
+  document.getElementById('lkSource').textContent    = 'Source: ' + (d.source || '—');
+
+  document.getElementById('citationsVerified').value = d.citations ?? '';
+  document.getElementById('worksVerified').value     = d.works ?? '';
+  document.getElementById('citationSource').value    = d.source || '';
+  document.getElementById('citationProfileId').value = d.profileId || '';
+
+  document.getElementById('lookupResult').classList.add('show');
+  document.getElementById('citationStatus').value = 'pending_confirmation';
+  updateProgress();
+}
+
+// Client confirms the match is actually them (guards against same-name collisions)
+function setVerified(isMe) {
+  if (isMe) {
+    document.getElementById('citationStatus').value = 'verified';
+    document.getElementById('manualToggle').checked = false;
+    toggleManual(false);
+    document.getElementById('citationStatus').value = 'verified';
+  } else {
+    document.getElementById('citationsVerified').value = '';
+    document.getElementById('worksVerified').value     = '';
+    document.getElementById('citationProfileId').value = '';
+    document.getElementById('manualToggle').checked = true;
+    toggleManual(true);
+  }
+  updateProgress();
+}
+
+function toggleManual(on) {
+  document.getElementById('manualBlock').classList.toggle('show', on);
+  const st = document.getElementById('citationStatus');
+  if (on) {
+    if (st.value !== 'verified') st.value = 'self_reported';
+  } else if (st.value === 'self_reported') {
+    st.value = 'none';
+  }
+  updateProgress();
+}
+
 updateProgress();
 </script>
 </body>
