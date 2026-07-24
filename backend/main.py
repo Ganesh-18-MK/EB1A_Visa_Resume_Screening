@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routes_citation import router as citation_router
 from backend.api.routes_candidate import router as candidate_router
 from backend.api.routes_questionnaire import router as questionnaire_router
+from backend.api.routes_evaluate import router as evaluate_router
 from backend.database.database import create_tables
 
 # Create FastAPI app FIRST
@@ -45,6 +46,7 @@ app.include_router(citation_router,
 )
 app.include_router(candidate_router, prefix="/api/v1", tags=["Candidates"])
 app.include_router(questionnaire_router, prefix="/api/v1", tags=["Questionnaire"])
+app.include_router(evaluate_router, prefix="/api/v1", tags=["Evaluation"])
 @app.on_event("startup")
 async def startup_event():
     create_tables()

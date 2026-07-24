@@ -25,8 +25,17 @@ class Settings(BaseSettings):
     # OCR
     TESSERACT_PATH: str
 
+    # Document conversion
+    LIBREOFFICE_PATH: str = "soffice"
+
     # Claude
     CLAUDE_API_KEY: str = ""
+    CLAUDE_MODEL: str = "claude-sonnet-5"
+
+    # Secret resolution backend. "env" reads CLAUDE_API_KEY above (current
+    # local-dev default). Reserved values for later: "gcp", "aws", "vault" --
+    # see backend/core/secrets.py for the single swap point.
+    SECRET_BACKEND: str = "env"
 
     model_config = SettingsConfigDict(
         env_file=".env",

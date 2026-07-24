@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.database.models import (
+    AIEvaluation,
     ApplicationStatus,
     Candidate,
     CitationSnapshot,
@@ -86,3 +87,26 @@ def save_citation_snapshot(db: Session, candidate: Candidate, result: dict[str, 
     db.commit()
     db.refresh(snapshot)
     return snapshot
+
+
+def create_ai_evaluation(db: Session, candidate: Candidate, result: dict[str, Any]) -> AIEvaluation:
+    evaluation = AIEvaluation(
+        candidate_db_id=candidate.id,
+        eligibility=result.get("overall_eligibility"),
+        score=result.get("eligibility_score"),
+        recommendation=result.get("summary"),
+        missing_criteria=result.get("gaps"),
+        ai_response=result,
+    )
+    db.add(evaluation)
+    db.commit()
+    db.refresh(evaluation)
+    return evaluation
+
+
+def get_latest_ai_evaluation(db: Session, candidate: Candidate) -> AIEvaluation | None:
+    return db.scalar(
+        select(AIEvaluation)
+        .where(AIEvaluation.candidate_db_id == candidate.id)
+        .order_by(AIEvaluation.evaluated_at.desc())
+    )
