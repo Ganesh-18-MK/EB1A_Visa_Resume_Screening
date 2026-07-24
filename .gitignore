@@ -36,3 +36,7 @@ backend/temp/*
 build/
 dist/
 *.egg-info/
+
+# Databases (may contain candidate PII - never commit)
+*.db
+*.sqlite3

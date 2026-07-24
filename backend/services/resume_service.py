@@ -3,6 +3,8 @@ from fastapi import UploadFile
 from backend.services.storage_service import StorageService
 from backend.services.extraction_service import ExtractionService
 from backend.services.profile_extractor import ProfileExtractor
+from backend.database.crud import create_candidate, create_resume
+from backend.database.database import SessionLocal
 
 class ResumeService:
 
@@ -25,6 +27,16 @@ class ResumeService:
             if line:
                 candidate_name = line
                 break
+
+        db = SessionLocal()
+        try:
+            candidate = create_candidate(db, candidate_id, candidate_name)
+            create_resume(
+                db, candidate, filename, file_path, extraction["text"],
+                extraction["engine"], extraction["quality"],
+            )
+        finally:
+            db.close()
 
         return {
             "profile": profile,

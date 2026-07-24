@@ -6,6 +6,9 @@ from backend.api.routes_health import router as health_router
 from backend.api.routes_resume import router as resume_router
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routes_citation import router as citation_router
+from backend.api.routes_candidate import router as candidate_router
+from backend.api.routes_questionnaire import router as questionnaire_router
+from backend.database.database import create_tables
 
 # Create FastAPI app FIRST
 app = FastAPI(
@@ -40,8 +43,11 @@ app.include_router(citation_router,
     prefix="/api/v1",
     tags=["Citation"]
 )
+app.include_router(candidate_router, prefix="/api/v1", tags=["Candidates"])
+app.include_router(questionnaire_router, prefix="/api/v1", tags=["Questionnaire"])
 @app.on_event("startup")
 async def startup_event():
+    create_tables()
     app_logger.info("=======================================")
     app_logger.info(f"{settings.APP_NAME} Started")
     app_logger.info("=======================================")

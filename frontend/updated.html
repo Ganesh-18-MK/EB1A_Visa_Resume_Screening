@@ -908,7 +908,7 @@ document.getElementById('intakeForm').addEventListener('input', updateProgress);
 document.getElementById('intakeForm').addEventListener('change', updateProgress);
 
 /* ---------- Validation + submit ---------- */
-document.getElementById('intakeForm').addEventListener('submit', function(e) {
+document.getElementById('intakeForm').addEventListener('submit', async function(e) {
   e.preventDefault();
   let valid = true;
   document.querySelectorAll('.q').forEach(q => q.classList.remove('invalid'));
@@ -929,11 +929,29 @@ document.getElementById('intakeForm').addEventListener('submit', function(e) {
   const payload = Object.fromEntries(fd.entries());
   payload.category = [...document.querySelectorAll('input[name=category]:checked')].map(c => c.value);
   payload.source   = [...document.querySelectorAll('input[name=source]:checked')].map(c => c.value);
-  console.log('Intake payload (send this to your backend):', payload);
-  /* TODO: replace console.log with a real POST to your backend endpoint. */
-  this.style.display = 'none';
-  document.getElementById('successBanner').style.display = 'block';
-  document.getElementById('successBanner').scrollIntoView({ behavior: 'smooth' });
+  const candidateId = window.resumeData?.candidate_id;
+  if (!candidateId) {
+    formError.textContent = 'Please wait for the resume upload to finish, then submit again.';
+    formError.style.display = 'block';
+    return;
+  }
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/api/v1/questionnaire/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ candidate_id: candidateId, answers: payload })
+    });
+    if (!response.ok) throw new Error("Questionnaire save failed");
+
+    this.style.display = 'none';
+    document.getElementById('successBanner').style.display = 'block';
+    document.getElementById('successBanner').scrollIntoView({ behavior: 'smooth' });
+  } catch (error) {
+    console.error(error);
+    formError.textContent = 'We could not save your questionnaire. Please try again.';
+    formError.style.display = 'block';
+  }
 });
 
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -986,7 +1004,8 @@ async function lookupCitations() {
                 body: JSON.stringify({
                     orcid: orcid,
                     profile_url: url,
-                    candidate_name: window.resumeData?.candidate_name || ""
+                    candidate_name: window.resumeData?.candidate_name || "",
+                    candidate_id: window.resumeData?.candidate_id || null
                 })
             }
         );
