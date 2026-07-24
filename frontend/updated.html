@@ -862,6 +862,25 @@ async function handleFile(file) {
         lookupCitations();
     }
 
+    // Best-effort questionnaire pre-fill from the resume text (no LLM,
+    // just regex/heuristics on the backend). Never overwrites anything
+    // the candidate has already typed -- only empty fields get filled,
+    // and everything stays fully editable.
+    if (result.candidate_id) {
+      try {
+        const prefillRes = await fetch(
+          `http://127.0.0.1:8000/api/v1/questionnaire/prefill/${result.candidate_id}`
+        );
+        if (prefillRes.ok) {
+          const prefillData = await prefillRes.json();
+          applyPrefill(prefillData.prefill);
+        }
+      } catch (prefillError) {
+        // Non-blocking: pre-fill is a convenience, not required for upload.
+        console.warn("Questionnaire pre-fill lookup failed:", prefillError);
+      }
+    }
+
   } catch (error) {
 
     console.error(error);
@@ -873,6 +892,123 @@ function clearFile() {
   currentFile = null; cvInput.value = '';
   fileChip.style.display = 'none';
   updateProgress();
+}
+
+/* ---------- Resume-based questionnaire pre-fill (no LLM, best-effort) ---------- */
+function fillTextIfEmpty(name, value) {
+  if (value === null || value === undefined || value === '') return;
+  const el = document.querySelector(`[name="${name}"]`);
+  if (el && !el.value) el.value = value;
+}
+
+function checkRadioIfUnset(name, value) {
+  if (!value) return;
+  const radios = [...document.querySelectorAll(`input[name="${name}"]`)];
+  if (radios.some(r => r.checked)) return; // candidate already answered
+  const match = radios.find(r => r.value === value);
+  if (match) {
+    match.checked = true;
+    match.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+
+function selectIfEmpty(name, value) {
+  if (!value) return;
+  const el = document.querySelector(`select[name="${name}"]`);
+  if (el && !el.value && [...el.options].some(o => o.value === String(value))) {
+    el.value = String(value);
+  }
+}
+
+const DEGREE_TYPE_MAP = {
+  "PhD": "PhD", "Ph.D": "PhD", "Ph.D.": "PhD",
+  "MS": "Master", "M.S": "Master", "M.S.": "Master",
+  "MA": "Master", "M.A": "Master", "M.A.": "Master",
+  "MBA": "Master", "MEng": "Master", "M.Eng": "Master", "M.Eng.": "Master",
+  "MTech": "Master", "M.Tech": "Master", "M.Tech.": "Master",
+  "MD": "MD", "MBBS": "MBBS",
+  "BS": "Bachelor", "B.S": "Bachelor", "B.S.": "Bachelor",
+  "BE": "Bachelor", "B.E": "Bachelor", "B.E.": "Bachelor",
+  "BA": "Bachelor", "B.A": "Bachelor", "B.A.": "Bachelor",
+  "BTech": "Bachelor", "B.Tech": "Bachelor", "B.Tech.": "Bachelor",
+};
+
+function mapDegreeType(rawType) {
+  if (!rawType) return "Other";
+  return DEGREE_TYPE_MAP[rawType] || DEGREE_TYPE_MAP[rawType.replace(/\.$/, '')] || "Other";
+}
+
+function applyPrefill(prefill) {
+  if (!prefill) return;
+
+  fillTextIfEmpty('firstName', prefill.firstName);
+  fillTextIfEmpty('lastName', prefill.lastName);
+  fillTextIfEmpty('email', prefill.email);
+  // Note: this drops the raw extracted phone string (which may include its
+  // own "+<code>") straight into the phone field, without touching the
+  // separate country-code dropdown -- worth a glance during review.
+  fillTextIfEmpty('phone', prefill.phone);
+
+  // Inferred from the degree major(s) only (highest-precision signal) --
+  // left blank rather than guessed if nothing lines up with the dropdown.
+  selectIfEmpty('field', prefill.fieldOfStudy);
+
+  checkRadioIfUnset('employed', prefill.employed);
+  fillTextIfEmpty('position', prefill.position);
+  fillTextIfEmpty('institution', prefill.institution);
+
+  checkRadioIfUnset('patents', prefill.patents);
+  checkRadioIfUnset('funding', prefill.funding);
+
+  // "reviewed" is intentionally skipped: the real field asks for a review
+  // COUNT bucket (0 / 1-4 / 5-9 / >10), but the backend only knows
+  // yes/no from keyword matches -- guessing a bucket from that would be
+  // fabricating a number, not extracting one.
+
+  if (prefill.publicationsCount !== null && prefill.publicationsCount !== undefined) {
+    const bucket = prefill.publicationsCount > 15 ? '>15' : String(prefill.publicationsCount);
+    selectIfEmpty('publications', bucket);
+  }
+  fillTextIfEmpty('recentYear', prefill.recentPublicationYear);
+
+  // Degrees: the form already has one empty "earnedDegrees" block at load;
+  // add more only if there's more than one degree to place, and only ever
+  // fill blocks that are still fully empty.
+  const degreeBlocks = () => [...document.querySelectorAll('#earnedDegrees .degree-block')];
+
+  (prefill.degrees || []).forEach((degree, index) => {
+    let blocks = degreeBlocks();
+    if (index >= blocks.length) {
+      addDegree('earnedDegrees', earnedTypes, false);
+      blocks = degreeBlocks();
+    }
+    const block = blocks[index];
+    if (!block) return;
+
+    const typeSelect = block.querySelector('select[name$="_type"]');
+    const majorInput = block.querySelector('input[name$="_major"]');
+    const univInput  = block.querySelector('input[name$="_univ"]');
+    const yearInput  = block.querySelector('input[name$="_year"]');
+
+    if (typeSelect && !typeSelect.value) typeSelect.value = mapDegreeType(degree.type);
+    if (majorInput && !majorInput.value) majorInput.value = degree.major || '';
+    if (univInput && !univInput.value) univInput.value = degree.university || '';
+    if (yearInput && !yearInput.value) yearInput.value = degree.year || '';
+  });
+
+  updateProgress();
+  showPrefillNotice();
+}
+
+function showPrefillNotice() {
+  if (document.getElementById('prefillNotice')) return;
+  const notice = document.createElement('div');
+  notice.id = 'prefillNotice';
+  notice.style.cssText = 'margin-top:10px;padding:10px 14px;background:var(--field-block);'
+    + 'border:1px solid var(--line);border-radius:4px;font-size:12.5px;color:var(--ink)';
+  notice.textContent = "Some fields above were pre-filled based on your resume — please review "
+    + "and correct anything that isn't accurate before submitting.";
+  fileChip.insertAdjacentElement('afterend', notice);
 }
 // Initialize progress after currentFile has been created
 updateProgress();
