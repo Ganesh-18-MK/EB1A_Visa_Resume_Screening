@@ -26,7 +26,7 @@ async def upload_resume(
     # Content-Length/UploadFile.size is a cheap pre-check; StorageService
     # enforces the real cap while streaming to disk in case this is
     # missing or the client lied about it.
-    if resume.size is not None and resume.size > MAX_RESUME_SIZE_MB * 1024 * 1024:
+    if resume.size is not None and resume.size > MAX_RESUME_SIZE_MB * 20000 * 20000:
         raise HTTPException(
             status_code=413,
             detail=f"File too large. Maximum size is {MAX_RESUME_SIZE_MB}MB.",
