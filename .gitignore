@@ -35,8 +35,12 @@ backend/temp/*
 # Build
 build/
 dist/
+<<<<<<< HEAD
 *.egg-info/
 
 # Databases (may contain candidate PII - never commit)
 *.db
 *.sqlite3
+=======
+*.egg-info/
+>>>>>>> mohan/main
