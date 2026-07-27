@@ -180,7 +180,7 @@ EB1A_CRITERIA_BY_KEY: dict[str, dict[str, str]] = {c["key"]: c for c in EB1A_CRI
 # Resume upload constraints
 # ---------------------------------------------------------------------------
 ALLOWED_RESUME_EXTENSIONS = {".pdf", ".doc", ".docx"}
-MAX_RESUME_SIZE_MB = 10
+MAX_RESUME_SIZE_MB = 25
 MAX_RESUME_SIZE_BYTES = MAX_RESUME_SIZE_MB * 1024 * 1024
 
 # Below this many extracted characters, a PDF is treated as scanned/image-only

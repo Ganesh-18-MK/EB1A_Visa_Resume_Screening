@@ -726,6 +726,10 @@
 </footer>
 
 <script>
+/* ---------- Backend base URL ---------- */
+/* Change this one line if the backend's port ever moves again. */
+const API_BASE = "http://127.0.0.1:8001";
+
 /* ---------- Country + dialing code data ---------- */
 const countries = [
   ["Afghanistan","+93"],["Albania","+355"],["Algeria","+213"],["Andorra","+376"],["Angola","+244"],
@@ -827,7 +831,7 @@ async function handleFile(file) {
   try {
 
     const response = await fetch(
-      "http://127.0.0.1:8000/api/v1/resume/upload",
+      `${API_BASE}/api/v1/resume/upload`,
       {
         method: "POST",
         body: formData
@@ -869,7 +873,7 @@ async function handleFile(file) {
     if (result.candidate_id) {
       try {
         const prefillRes = await fetch(
-          `http://127.0.0.1:8000/api/v1/questionnaire/prefill/${result.candidate_id}`
+          `${API_BASE}/api/v1/questionnaire/prefill/${result.candidate_id}`
         );
         if (prefillRes.ok) {
           const prefillData = await prefillRes.json();
@@ -1073,7 +1077,7 @@ document.getElementById('intakeForm').addEventListener('submit', async function(
   }
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/api/v1/questionnaire/submit", {
+    const response = await fetch(`${API_BASE}/api/v1/questionnaire/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ candidate_id: candidateId, answers: payload })
@@ -1131,7 +1135,7 @@ async function lookupCitations() {
 
   try {
        const res = await fetch(
-            "http://127.0.0.1:8000/api/v1/citations/lookup",
+            `${API_BASE}/api/v1/citations/lookup`,
             {
                 method: "POST",
                 headers: {
